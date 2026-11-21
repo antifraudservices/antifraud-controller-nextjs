@@ -111,6 +111,18 @@ export async function handleRegisteredCatalogue(request: Request) {
         },
       }),
     })
+    const headers = { 'cache-control': 'private, no-store' }
+    if (request.method === 'DELETE') {
+      const reference = await request.json()
+      if (!isOfferingReference(reference)) return responseError(400, 'Select one product or service.')
+      return Response.json(await client.unpublishOffering({ ...reference, operationId: randomUUID() }), { headers })
+    }
+    const query = new URL(request.url).searchParams
+    if (request.method === 'GET' && (query.has('type') || query.has('id'))) {
+      const reference = { type: query.get('type'), id: query.get('id') }
+      if (!isOfferingReference(reference)) return responseError(400, 'Select one product or service.')
+      return Response.json(await client.getOfferingHistory({ ...reference, operationId: randomUUID() }), { headers })
+    }
     if (request.method === 'PUT') {
       const raw = await request.text()
       if (Buffer.byteLength(raw) > 1_048_576) return responseError(413, 'The catalogue document is too large.')
@@ -122,9 +134,7 @@ export async function handleRegisteredCatalogue(request: Request) {
       }
       await client.publishOfferingBatch({ document, operationId: randomUUID() })
     }
-    return Response.json({ offerings: await client.getPublishedOfferings() }, {
-      headers: { 'cache-control': 'private, no-store' },
-    })
+    return Response.json({ offerings: await client.getPublishedOfferings() }, { headers })
   } catch (error) {
     if (error instanceof SyntaxError) return responseError(400, 'Provide a valid JSON document.')
     if (error instanceof WorkforceSubmitError && error.status >= 400 && error.status < 500) {
@@ -132,4 +142,11 @@ export async function handleRegisteredCatalogue(request: Request) {
     }
     return responseError(503, 'The catalogue could not be loaded or updated.')
   }
+}
+
+function isOfferingReference(value: unknown): value is { type: 'Product' | 'Service'; id: string } {
+  if (!value || typeof value !== 'object' || Object.keys(value).length !== 2) return false
+  const { type, id } = value as Record<string, unknown>
+  return (type === 'Product' || type === 'Service') && typeof id === 'string'
+    && id !== '*' && id.length > 0 && id.length <= 2000 && id === id.trim()
 }
