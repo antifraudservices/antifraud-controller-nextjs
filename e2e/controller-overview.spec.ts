@@ -18,6 +18,7 @@ async function captureEvidence(page: Page, path: string): Promise<void> {
 test('reuses the proven controller home and shared workforce administration', async ({ page }, testInfo) => {
   const errors: string[] = []
   const evidenceIntents: string[] = []
+  const multipartEvidencePaths: string[] = []
   const controllerIntents: string[] = []
   const mobile = testInfo.project.name.includes('mobile')
   const runLabel = mobile ? 'Mobile' : 'Desktop'
@@ -26,7 +27,11 @@ test('reuses the proven controller home and shared workforce administration', as
     : /tx:/u
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
   page.on('request', request => {
-    if (request.url().includes('/api/evidence/')) evidenceIntents.push(request.postData() ?? '')
+    const path = new URL(request.url()).pathname
+    if (request.method() === 'POST' && path.startsWith('/api/evidence/')) {
+      if (request.headers()['content-type']?.startsWith('multipart/form-data;')) multipartEvidencePaths.push(path)
+      else evidenceIntents.push(request.postData() ?? '')
+    }
     if (request.url().includes('/api/controller/actions')) controllerIntents.push(request.postData() ?? '')
   })
 
@@ -249,6 +254,7 @@ test('reuses the proven controller home and shared workforce administration', as
   }
   await captureEvidence(page, evidencePath(testInfo.project.name, 'clearing-house'))
 
+  expect(multipartEvidencePaths).toEqual(['/api/evidence/identity'])
   expect(evidenceIntents).toHaveLength(2)
   const qualificationIntent = JSON.parse(evidenceIntents.find(intent => intent.includes('qualification')) ?? '{}')
   expect(qualificationIntent.qualification.classification).toEqual({
