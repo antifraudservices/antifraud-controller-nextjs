@@ -6,6 +6,9 @@ All notable changes to this project are documented here.
 
 - Add local controller upload and digest-bound linking of an identity
   document to the selected active employee in the authorized directory.
+- Resolve the active employee in the controller's gateway directory before
+  submitting a qualification attestation, preserving the canonical subject
+  reference and accepting existing bare employee identifiers.
 
 
 - Let phone-authenticated organization controllers publish and update products
