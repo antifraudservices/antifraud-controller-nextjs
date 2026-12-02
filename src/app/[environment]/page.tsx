@@ -52,5 +52,5 @@ export default async function ControllerEnvironmentPage({ params }: Readonly<{ p
     }
   }
   const access = localDemoAccess()
-  return <div style={style}>{access.authenticated ? <ControllerWorkspace portalName={config.name} organizationName="Organization" modules={config.modules} disabledFeatures={config.disabledControllerFeatures} employeeRoles={allowedEmployeeRoleOptions(config.allowedSectors)} groupTemplates={allowedGroupTemplateOptions(config.allowedSectors)}/> : <ControllerSignInRequired mode={selected === 'demo' ? 'demo' : 'trusted'} supportUrl={config.supportUrl}/>}</div>
+  return <div style={style}>{access.authenticated ? <ControllerWorkspace allowIdentityDocument={process.env.NODE_ENV !== 'production'} portalName={config.name} organizationName="Organization" modules={config.modules} disabledFeatures={config.disabledControllerFeatures} employeeRoles={allowedEmployeeRoleOptions(config.allowedSectors)} groupTemplates={allowedGroupTemplateOptions(config.allowedSectors)}/> : <ControllerSignInRequired mode={selected === 'demo' ? 'demo' : 'trusted'} supportUrl={config.supportUrl}/>}</div>
 }

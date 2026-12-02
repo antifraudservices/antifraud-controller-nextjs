@@ -1,4 +1,4 @@
-// Flow contract: 1. A locally authenticated controller opens organization administration. 2. The controller exercises independent reads and exact email search, then reads gateway-owned licences, invitations, employees, devices and memberships. 3. The trusted hostname exposes canonical synthetic professional roles without turning their labels into authority. 4. Lifecycle and membership mutations return refreshed authoritative state. 5. The Controller exposes Places management and Public Services management only as reusable Group templates; operational Place, Service and DCAT screens belong to shared Personal and Professional management components. 6. A reload preserves departments, groups and assignments. 7. Employee identity and age-over evidence travel through UI, BFF, public SDK and gateway. 8. The controller searches the real Terminology service through its BFF and published SDK, selects one canonical qualification code, and changes to Spanish without changing that identity. 9. A minimal valid PDF travels as a DIDComm attachment beside its Schema.org MediaObject, is sealed by the managed wallet, retrieved byte-for-byte by the authorized BFF, and its CID is used for qualification evidence. 10. The employer submission persists the canonical terminology identity but remains only an employer attestation. 11. The separately authenticated Professional portal reads only the addressed issuer reference, submits its decision through its own BFF and reloads authoritative Gateway state. Authorization invariant: neither browser supplies actor, organization, assignment, group authorization, sector, jurisdiction, catalog distribution, terminology credential, zone, channel or smart-contract authority. 12. A second trusted profile explains unavailable group and qualification operations while the controller creates and reloads a department through the same backend. Persistence invariant: state survives browser reload for the lifetime of the owned local Gateway process; durable ledger and deployed-network proof remain separate gates.
+// Flow contract: 1. A locally authenticated controller opens organization administration. 2. The controller exercises independent reads and exact email search, then reads gateway-owned licences, invitations, employees, devices and memberships. 3. The trusted hostname exposes canonical synthetic professional roles without turning their labels into authority. 4. Lifecycle and membership mutations return refreshed authoritative state. 5. The Controller exposes Places management and Public Services management only as reusable Group templates; operational Place, Service and DCAT screens belong to shared Personal and Professional management components. 6. A reload preserves departments, groups and assignments. 7. A synthetic identity document is stored, read back and linked to the active employee through UI, BFF, public SDK and Gateway. Age-over evidence uses its existing path. 8. The controller searches the real Terminology service through its BFF and published SDK, selects one canonical qualification code, and changes to Spanish without changing that identity. 9. A minimal valid PDF travels as a DIDComm attachment beside its Schema.org MediaObject, is sealed by the managed wallet, retrieved byte-for-byte by the authorized BFF, and its CID is used for qualification evidence. 10. The employer submission persists the canonical terminology identity but remains only an employer attestation. 11. The separately authenticated Professional portal reads only the addressed issuer reference, submits its decision through its own BFF and reloads authoritative Gateway state. Authorization invariant: neither browser supplies actor, organization, assignment, group authorization, sector, jurisdiction, catalog distribution, terminology credential, zone, channel or smart-contract authority. 12. A second trusted profile explains unavailable group and qualification operations while the controller creates and reloads a department through the same backend. Persistence invariant: state survives browser reload for the lifetime of the owned local Gateway process; durable ledger and deployed-network proof remain separate gates.
 import { expect, test, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
 
@@ -18,6 +18,7 @@ async function captureEvidence(page: Page, path: string): Promise<void> {
 test('reuses the proven controller home and shared workforce administration', async ({ page }, testInfo) => {
   const errors: string[] = []
   const evidenceIntents: string[] = []
+  const multipartEvidencePaths: string[] = []
   const controllerIntents: string[] = []
   const mobile = testInfo.project.name.includes('mobile')
   const runLabel = mobile ? 'Mobile' : 'Desktop'
@@ -26,13 +27,22 @@ test('reuses the proven controller home and shared workforce administration', as
     : /tx:/u
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
   page.on('request', request => {
-    if (request.url().includes('/api/evidence/')) evidenceIntents.push(request.postData() ?? '')
+    const path = new URL(request.url()).pathname
+    if (request.method() === 'POST' && path.startsWith('/api/evidence/')) {
+      if (request.headers()['content-type']?.startsWith('multipart/form-data;')) multipartEvidencePaths.push(path)
+      else evidenceIntents.push(request.postData() ?? '')
+    }
     if (request.url().includes('/api/controller/actions')) controllerIntents.push(request.postData() ?? '')
   })
 
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Choose an environment' })).toBeVisible()
-  await page.getByRole('link', { name: /Demo — simulated blockchain/u }).click()
+  await Promise.all([
+    page.waitForResponse(response => response.ok()
+      && response.request().method() === 'GET'
+      && new URL(response.url()).pathname === '/api/controller/organization'),
+    page.getByRole('link', { name: /Demo — simulated blockchain/u }).click(),
+  ])
   await expect(page).toHaveTitle(/Antifraud Controller/u)
   await expect(page.getByRole('heading', { name: 'Organization' })).toBeVisible()
   await expect(page.getByText('Authenticated controller')).toBeVisible()
@@ -155,6 +165,18 @@ test('reuses the proven controller home and shared workforce administration', as
   await identityEvidence.getByRole('textbox', { name: 'Evidence check reference' }).fill('check:local:age-over-21')
   await identityEvidence.getByRole('button', { name: 'Record evidence' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Identity evidence recorded' })).toContainText(transactionPattern)
+  await identityEvidence.getByRole('combobox').nth(1).selectOption('subject')
+  await identityEvidence.getByRole('textbox', { name: 'Evidence check reference' }).fill('check:local:employee-identity-document')
+  await page.getByLabel('Identity document for the selected employee').setInputFiles({
+    name: 'synthetic-employee-identity.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4\nSynthetic employee identity fixture\n%%EOF\n'),
+  })
+  await identityEvidence.getByRole('button', { name: 'Record evidence' }).click()
+  const linkedIdentity = page.getByRole('status').filter({ hasText: 'Identity evidence recorded' })
+  await expect(linkedIdentity).toContainText('check:local:employee-identity-document')
+  await expect(linkedIdentity).toContainText(transactionPattern)
+
   const qualificationEvidence = page.locator('section[aria-labelledby="qualification-evidence-editor-title"]')
   const classification = page.locator('section[aria-labelledby="qualification-classification-title"]')
   await classification.getByLabel('Qualification classification').fill('synthetic qualification')
@@ -232,6 +254,7 @@ test('reuses the proven controller home and shared workforce administration', as
   }
   await captureEvidence(page, evidencePath(testInfo.project.name, 'clearing-house'))
 
+  expect(multipartEvidencePaths).toEqual(['/api/evidence/identity'])
   expect(evidenceIntents).toHaveLength(2)
   const qualificationIntent = JSON.parse(evidenceIntents.find(intent => intent.includes('qualification')) ?? '{}')
   expect(qualificationIntent.qualification.classification).toEqual({

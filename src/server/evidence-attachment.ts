@@ -61,5 +61,6 @@ export async function createLocalEvidenceAttachment(input: Readonly<{
     size: input.bytes.byteLength,
     storageReference: descriptor.contentUrl,
     contentId: descriptor.contentId,
+    evidenceReference: descriptor,
   })
 }

@@ -59,12 +59,13 @@ function InvitationAssignments({ groups, departments, groupReferences, departmen
   return <section className="membership-directory" aria-labelledby="invitation-assignments-title"><header><div><h2 id="invitation-assignments-title">Initial invitation assignments</h2><p>Optionally choose the groups and departments proposed in the next invitation.</p></div></header><div className="membership-options">{groupsAvailable ? <fieldset><legend>Groups</legend>{groups.map(group => <label key={group.id}><input type="checkbox" checked={groupReferences.includes(group.id)} onChange={event => onGroupsChange(changeSet(groupReferences, group.id, event.currentTarget.checked))}/><span>{group.name}</span></label>)}</fieldset> : null}{departmentsAvailable ? <fieldset><legend>Departments</legend>{departments.map(department => <label key={department.id}><input type="checkbox" checked={departmentReferences.includes(department.id)} onChange={event => onDepartmentsChange(changeSet(departmentReferences, department.id, event.currentTarget.checked))}/><span>{department.name}</span></label>)}</fieldset> : null}</div></section>
 }
 
-export function ControllerWorkspace({ portalName, organizationName, modules, employeeRoles, groupTemplates, disabledFeatures = NO_DISABLED_FEATURES }: Readonly<{
+export function ControllerWorkspace({ portalName, organizationName, modules, employeeRoles, groupTemplates, disabledFeatures = NO_DISABLED_FEATURES, allowIdentityDocument = false }: Readonly<{
   portalName: string
   organizationName: string
   modules?: readonly PortalModule[]
   employeeRoles?: readonly EmployeeRoleOption[]
   groupTemplates?: readonly OrganizationGroupTemplateOption[]
+  allowIdentityDocument?: boolean
   disabledFeatures?: readonly ControllerFeature[]
 }>) {
   const [view, setView] = useState<WorkspaceView>('home')
@@ -191,7 +192,7 @@ export function ControllerWorkspace({ portalName, organizationName, modules, emp
         {view === 'organization' ? <InformationalPanel title="Organization information"><p>This state is read from the authenticated gateway organization.</p><dl className="controller-facts"><div><dt>Organization</dt><dd>{displayedOrganization}</dd></div><div><dt>Reference</dt><dd>{directory.organization?.reference ?? 'Loading…'}</dd></div><div><dt>Employees</dt><dd>{employees.length}</dd></div><div><dt>Notifications</dt><dd>{directory.notifications?.length ?? 0}</dd></div></dl></InformationalPanel> : null}
         {view === 'departments' ? <OrganizationStructureAdministration mode="departments" employees={employees} groups={groups} departments={departments} memberships={memberships} groupTemplates={groupTemplates} onCreateGroup={createGroup} onCreateDepartment={createDepartment} onMembershipChange={changeMembership} /> : null}
         {view === 'groups' ? <OrganizationStructureAdministration mode="groups" employees={employees} groups={groups} departments={departments} memberships={memberships} groupTemplates={groupTemplates} onCreateGroup={createGroup} onCreateDepartment={createDepartment} onMembershipChange={changeMembership} /> : null}
-        {view === 'evidence' ? <EvidenceAdministration employees={directory.employees ?? []} identityStatus={features?.['identity-evidence']} qualificationStatus={features?.['qualification-evidence']} /> : null}
+        {view === 'evidence' ? <EvidenceAdministration allowIdentityDocument={allowIdentityDocument} employees={directory.employees ?? []} identityStatus={features?.['identity-evidence']} qualificationStatus={features?.['qualification-evidence']} /> : null}
         {view === 'clearing-house' ? <ClearingHouseAdministration onAvailabilityChange={setClearingHouseStatus} /> : null}
         </>}
       </>}
