@@ -29,12 +29,14 @@ async function attachmentFromFile(file: File): Promise<LocalAttachment> {
   return payload
 }
 
-export function EvidenceAdministration({ employees, identityStatus, qualificationStatus }: Readonly<{
+export function EvidenceAdministration({ employees, identityStatus, qualificationStatus, allowIdentityDocument = false }: Readonly<{
   employees: readonly Readonly<{ reference: string; email: string; status: 'active' | 'inactive' }>[]
   identityStatus?: ControllerFeatureStatus
   qualificationStatus?: ControllerFeatureStatus
+  allowIdentityDocument?: boolean
 }>) {
   const [identityReceipt, setIdentityReceipt] = useState<{ submission: IdentityEvidenceEditorSubmission; transactionId: string }>()
+  const [identityDocument, setIdentityDocument] = useState<File>()
   const [identityError, setIdentityError] = useState<string>()
   const [issuerResolution, setIssuerResolution] = useState<QualificationEvidenceIssuerResolution>({ phase: 'idle' })
   const [attachment, setAttachment] = useState<Awaited<ReturnType<typeof attachmentFromFile>>>()
@@ -52,13 +54,33 @@ export function EvidenceAdministration({ employees, identityStatus, qualificatio
       {identityStatus !== 'available' ? <div className="evidence-panel">
         <h3>Identity evidence</h3><p role="status">{controllerFeatureMessage(identityStatus)}</p>
       </div> : <div className="evidence-panel">
+        {allowIdentityDocument && <label>
+          Identity document for the selected employee
+          <input type="file" accept="application/pdf,image/png,image/jpeg,image/tiff" onChange={event => {
+            setIdentityDocument(event.currentTarget.files?.[0])
+            setIdentityReceipt(undefined)
+          }} />
+        </label>}
         <IdentityEvidenceEditor
           subjects={employees.map(employee => ({ reference: employee.reference, label: employee.email, disabled: employee.status !== 'active' }))}
           onSubmit={submission => {
             setIdentityError(undefined)
-            void fetch('/api/evidence/identity', {
-              method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(submission),
-            }).then(async response => {
+            setIdentityReceipt(undefined)
+            let request: RequestInit
+            if (identityDocument) {
+              if (submission.target.kind !== 'subject') {
+                setIdentityError('Choose subject identity to attach an employee identity document.')
+                return
+              }
+              const form = new FormData()
+              form.set('subjectReference', submission.subjectReference)
+              form.set('checkReference', submission.checkReference)
+              form.set('file', identityDocument)
+              request = { method: 'POST', body: form }
+            } else {
+              request = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(submission) }
+            }
+            void fetch('/api/evidence/identity', request).then(async response => {
               const payload = await response.json() as { transactionId?: string; error?: string }
               if (!response.ok || !payload.transactionId) throw new Error(payload.error ?? 'Identity evidence failed.')
               setIdentityReceipt({ submission, transactionId: payload.transactionId })

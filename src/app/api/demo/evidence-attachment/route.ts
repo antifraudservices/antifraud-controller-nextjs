@@ -17,7 +17,13 @@ export async function POST(request: Request) {
       fileName: file.name,
       mediaType: file.type,
     }, localGatewayClient())
-    return NextResponse.json(attachment, { status: 201 })
+    return NextResponse.json({
+      fileName: attachment.fileName,
+      mediaType: attachment.mediaType,
+      size: attachment.size,
+      storageReference: attachment.storageReference,
+      contentId: attachment.contentId,
+    }, { status: 201 })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Invalid evidence attachment.' }, { status: 400 })
   }

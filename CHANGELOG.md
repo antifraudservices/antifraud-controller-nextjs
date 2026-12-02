@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+- Add local controller upload and digest-bound linking of an identity
+  document to the selected active employee in the authorized directory.
+
+
 - Let phone-authenticated organization controllers publish and update products
   and services with their registered tenant identity. Read the public catalogue
   back from the gateway after each update.
