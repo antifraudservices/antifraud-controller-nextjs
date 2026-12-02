@@ -32,7 +32,12 @@ test('reuses the proven controller home and shared workforce administration', as
 
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Choose an environment' })).toBeVisible()
-  await page.getByRole('link', { name: /Demo — simulated blockchain/u }).click()
+  await Promise.all([
+    page.waitForResponse(response => response.ok()
+      && response.request().method() === 'GET'
+      && new URL(response.url()).pathname === '/api/controller/organization'),
+    page.getByRole('link', { name: /Demo — simulated blockchain/u }).click(),
+  ])
   await expect(page).toHaveTitle(/Antifraud Controller/u)
   await expect(page.getByRole('heading', { name: 'Organization' })).toBeVisible()
   await expect(page.getByText('Authenticated controller')).toBeVisible()
