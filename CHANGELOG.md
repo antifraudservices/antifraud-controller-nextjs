@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 ## Unreleased
 
 - Define the common hosting administration profile and admission contract.
+- Document the retained admission authority of a host with a single controller.
 
 - Add local controller upload and digest-bound linking of an identity
   document to the selected active employee in the authorized directory.
