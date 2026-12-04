@@ -30,6 +30,42 @@ refreshes only the affected resources and preserves unrelated assignments.
 A catalogue publication permission is a capability assignment for the
 authorized publisher. The publishing portal owns the catalogue workflow.
 
+## Target contract for hosting authority
+
+The same controller application manages hosting policy and organization
+admission for any compatible gateway. Keep the business actions and
+authorization checks consistent across provider adapters.
+
+| Profile | Authority |
+| --- | --- |
+| Technical host operator | Technical operations authorized for the selected host. |
+| Hosting administration controller | Admission policy, organization decisions, hosting lifecycle and delegation on behalf of the administering organization. |
+| Delegated admission reviewer | The specific operations granted for the selected host, environment, jurisdiction and sector. |
+
+A sign-in account can be associated with both controller profiles. This
+supports existing deployments that use one contact email for the two
+responsibilities. Opening a profile selects its registered identity and
+grants. The backend checks the selected profile, its trusted binding and the
+specific operation on every request. Switching profiles selects a new
+authorization context. A contact email supplies identity-matching information
+only.
+
+The hosting administration controller can manage delegated reviewers for
+the permitted scope. Admission evaluates versioned policy and verified
+evidence for the exact application. A completed policy decision and the
+gateway's materialized organization status are separate readbacks.
+Suspend and reactivate the hosting relationship through the supported
+lifecycle actions. Editing the administering organization's own record
+uses its organization-controller profile. Irreversible purging requires
+its separate lifecycle authority.
+
+Acceptance includes one sign-in account with two profiles and two accounts
+with separate profiles. Exercise policy editing, review, admission and
+lifecycle against each supported gateway. Verify denied requests with the
+wrong profile, revoked membership, a different host or sector, and the
+administering organization's protected record. Preserve existing users'
+verified authority when migrating legacy profiles.
+
 ## Permissions and acceptance
 
 Resolve authority from the registered session and evaluate it independently
