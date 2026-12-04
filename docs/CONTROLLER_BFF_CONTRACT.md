@@ -42,6 +42,17 @@ authorization checks consistent across provider adapters.
 | Hosting administration controller | Admission policy, organization decisions, hosting lifecycle and delegation on behalf of the administering organization. |
 | Delegated admission reviewer | The specific operations granted for the selected host, environment, jurisdiction and sector. |
 
+A separate hosting administrator is optional. When the host has no separate
+designation, its registered controller retains the existing authority for
+organization admission. An infrastructure provider can operate multiple
+hosts without enrolling its workforce as tenants on every host.
+
+When a separate organization is designated, the host binds that organization's
+registered tenant and controller profile to its admission role. Employee
+delegation requires verified membership and a host-scoped grant. An invalid
+or revoked designation requires review and does not activate the default
+authority.
+
 A sign-in account can be associated with both controller profiles. This
 supports existing deployments that use one contact email for the two
 responsibilities. Opening a profile selects its registered identity and
@@ -59,8 +70,10 @@ lifecycle actions. Editing the administering organization's own record
 uses its organization-controller profile. Irreversible purging requires
 its separate lifecycle authority.
 
-Acceptance includes one sign-in account with two profiles and two accounts
-with separate profiles. Exercise policy editing, review, admission and
+Acceptance includes the original single controller, a separately designated
+administrator, one account with two profiles, and two accounts with separate
+profiles. Exercise rejection when a configured designation is invalid or
+revoked. Exercise policy editing, review, admission and
 lifecycle against each supported gateway. Verify denied requests with the
 wrong profile, revoked membership, a different host or sector, and the
 administering organization's protected record. Preserve existing users'
