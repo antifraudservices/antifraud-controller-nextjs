@@ -20,12 +20,15 @@ copy unrelated application screens or policy. Any migrated public Apache-2.0 com
 must retain generic source provenance and be neutralized in the shared
 component package before this portal consumes it.
 
+For Spanish user-facing terminology, follow the glossary in
+[the catalogue guide](docs/REGISTERED_CATALOGUE.md#terminología-en-español).
+
 ## Delivery
 
 Use red-green-refactor TDD. Every test file starts with a flow-contract comment.
 Every browser test states its numbered journey plus authorization and
-persistence invariants. Validate Node.js 24, unit tests, type-check, production
-build and desktop/mobile Playwright.
+persistence invariants. Validate on the latest Node.js 26.x LTS release. Run
+unit tests, type-check, production build and desktop/mobile Playwright.
 
 Fixture UI, screenshots and HTTP success do not prove backend persistence or
 authorization. Do not publish or deploy while the dependency uses a local

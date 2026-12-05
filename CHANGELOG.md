@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+- Validate the Controller on the latest Node.js 26.x LTS release and require
+  at least 26.14.0.
+
 - Define the common hosting administration profile and admission contract.
 - Document the retained admission authority of a host with a single controller.
 

@@ -148,10 +148,12 @@ session. Authentication, approval, delivery and read state are not signatures.
 
 ## Local validation
 
-Use Node.js 24:
+Use the latest Node.js 26.x LTS release. With nvm, run:
 
 ```bash
-npm install
+nvm install 26
+nvm use
+npm ci
 CONTROLLER_DEMO_MODE=true npm run dev
 ```
 

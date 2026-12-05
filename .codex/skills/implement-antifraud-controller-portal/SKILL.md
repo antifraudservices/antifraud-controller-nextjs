@@ -45,8 +45,8 @@ seed or private key, and never treat login, approval, delivery or read state as
 a signature.
 
 Use red-green-refactor TDD and begin every test with a flow-contract comment.
-Run Node.js 24 unit tests, type-check, production build and desktop/mobile
-Playwright. Fixture Playwright is visual and interaction proof only; completion
+Run unit tests, type-check, production build and desktop/mobile Playwright
+on the latest Node.js 26.x LTS release. Fixture Playwright is visual and interaction proof only; completion
 requires authoritative persistence and readback through the real backend, SDK
 and gateway.
 
