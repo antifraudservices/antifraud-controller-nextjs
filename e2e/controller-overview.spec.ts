@@ -170,7 +170,7 @@ test('reuses the proven controller home and shared workforce administration', as
   await page.getByLabel('Identity document for the selected employee').setInputFiles({
     name: 'synthetic-employee-identity.pdf',
     mimeType: 'application/pdf',
-    buffer: Buffer.from('%PDF-1.4\nSynthetic employee identity fixture\n%%EOF\n'),
+    buffer: Buffer.from(`%PDF-1.4\n% Synthetic employee identity fixture for ${runLabel}\n%%EOF\n`),
   })
   await identityEvidence.getByRole('button', { name: 'Record evidence' }).click()
   const linkedIdentity = page.getByRole('status').filter({ hasText: 'Identity evidence recorded' })

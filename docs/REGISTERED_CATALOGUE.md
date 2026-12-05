@@ -7,6 +7,11 @@ document with a `data` array containing either products or services. Select
 entry. The portal shows the latest public offerings after the gateway confirms
 the update.
 
+Select **Withdraw** next to an offering to remove it from public discovery.
+The portal refreshes the tenant feed and opens the offering history. To find
+it again after withdrawing it, choose its type and enter the same ID in
+**Look up version history**. Each recorded version retains its listing details.
+
 The host catalogue points to the tenant DCAT catalogue. Follow its
 `dcat:service` entry to the public offerings feed to check what consumers
 discover. This publication updates the catalogue. A service credential is
