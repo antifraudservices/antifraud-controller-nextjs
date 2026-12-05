@@ -5,7 +5,7 @@
   "description": "Sector-neutral host and tenant controller portal for the Antifraud Data Space.",
   "license": "Apache-2.0",
   "engines": {
-    "node": ">=24"
+    "node": ">=26.14.0 <27"
   },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 3600",

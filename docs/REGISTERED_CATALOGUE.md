@@ -17,6 +17,12 @@ The host catalogue points to the tenant DCAT catalogue. Follow its
 discover. This publication updates the catalogue. A service credential is
 maintained through its separate issuance flow.
 
+## Terminología en español
+
+Usar **ofrecimiento de productos y servicios** para la publicación en el
+espacio de datos. Para una credencial, usar **ofrecimiento de credencial**
+o **ofrecer una credencial**, según la frase.
+
 ## Enable in a controlled deployment
 
 Enable `CONTROLLER_CATALOGUE_ENABLED` on an organization-controller portal in
