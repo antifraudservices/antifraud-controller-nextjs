@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+- Let registered controllers withdraw catalogue offerings and inspect their
+  version history. Read the public catalogue after withdrawal.
+
 - Let phone-authenticated organization controllers publish and update products
   and services with their registered tenant identity. Read the public catalogue
   back from the gateway after each update.
