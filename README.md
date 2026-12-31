@@ -244,3 +244,7 @@ The publisher BFF must load this policy for the dataset's actual sector in
 its SDK authorization callback before accepting a tenant wallet enrollment
 or a publication request. An absent policy uses host-only mode. An unresolved
 policy prevents tenant publication.
+
+## Container promotion
+
+Follow the [container promotion contract](.codex/skills/enforce-antifraud-release-discipline/SKILL.md#promote-the-locally-verified-container). Build once, prove the image in `local-network`, and promote that same image by digest to Test Network.
