@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+- Document promotion of the locally verified container by digest without rebuilding.
+
 - Validate the Controller on the latest Node.js 26.x LTS release and require
   at least 26.14.0.
 
