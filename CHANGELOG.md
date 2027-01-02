@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+- Store the Controller catalogue publication policy and each new audit
+  revision through the shared transactional Vault with separate server-side
+  key custody. Preserve historical policy scope and audit entries at cutover.
+
 - Document promotion of the locally verified container by digest without rebuilding.
 
 - Validate the Controller on the latest Node.js 26.x LTS release and require

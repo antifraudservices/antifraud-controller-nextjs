@@ -1,5 +1,7 @@
 import { getFirestore } from 'firebase-admin/firestore'
-import { createFirestoreHostCataloguePublicationPolicyStore } from '../../../../server/firestore-host-catalogue-publication-policy'
+import { createGoogleKmsProfileSealer } from 'sos-sdk-node-ts/profile-sealer'
+import { TransactionalFirestoreVaultRepository } from 'sos-sdk-node-ts/transactional-firestore-vault'
+import { createVaultHostCataloguePublicationPolicyStore } from '../../../../server/vault-host-catalogue-publication-policy'
 import { handleHostCataloguePublicationPolicy } from '../../../../server/host-catalogue-publication-policy'
 import {
   createHostAdmissionSessionAuthorizer, getHostAdmissionFirebaseApp, resolveHostAdmissionRequest,
@@ -13,7 +15,10 @@ async function handle(request: Request) {
   if (!scope) return Response.json({ error: 'Catalogue publication settings are unavailable.' }, { status: 404 })
   try {
     const app = getHostAdmissionFirebaseApp()
-    const store = createFirestoreHostCataloguePublicationPolicyStore(getFirestore(app))
+    const store = createVaultHostCataloguePublicationPolicyStore(
+      new TransactionalFirestoreVaultRepository(getFirestore(app)),
+      createGoogleKmsProfileSealer({ keyName: process.env.CONTROLLER_CATALOGUE_POLICY_KMS_KEY || '' }),
+    )
     return await handleHostCataloguePublicationPolicy(request, {
       resolveScope: () => scope,
       authorize: createHostAdmissionSessionAuthorizer(app),
