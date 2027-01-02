@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+- Read the registered catalogue controller profile through the shared
+  Firestore Vault. Preserve the existing server-only profile address and
+  KMS-wrapped seed, and require ownership by the authenticated account.
+
 - Store the Controller catalogue publication policy and each new audit
   revision through the shared transactional Vault with separate server-side
   key custody. Preserve historical policy scope and audit entries at cutover.

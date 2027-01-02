@@ -32,8 +32,9 @@ Test Network. Configure the Firebase web settings and set
 `CONTROLLER_CATALOGUE_KMS_KEY` in the server deployment. Limit the portal
 profile to the allowed jurisdictions and sectors.
 
-The server uses the already registered controller profile held by authorized
-operators in the server-only `registeredControllerCatalogueProfiles`
+The server reads the registered controller profile through the shared
+Firestore Vault adapter. Authorized operators retain the existing profile
+address in the server-only `registeredControllerCatalogueProfiles`
 collection. The document ID and owner must match the Firebase account. Store
 the registered profile ID, wallet derivation ID, operational controller and
 provider DIDs, device client ID, tenant issuer, route context and registered

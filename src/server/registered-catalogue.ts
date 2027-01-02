@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { getApps, initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
+import { TransactionalFirestoreVaultRepository } from 'sos-sdk-node-ts/transactional-firestore-vault'
 import { buildAuthorityDidWeb, buildOrganizationEmployeeDidWeb } from 'antifraud-data-utils-ts/organization-identity'
 import { WorkforceClient, WorkforceSubmitError } from 'sos-sdk-node-ts/workforce-client'
 import { openRegisteredCommunicationWallet } from 'sos-sdk-node-ts/registered-communication-wallet'
@@ -10,19 +11,7 @@ import { createIndividualRegistrationSecureAdapter } from 'sos-sdk-node-ts/indiv
 import { createAesGcmProfileSealer, createGoogleKmsProfileSealer } from 'sos-sdk-node-ts/profile-sealer'
 import { verifyFirebasePhoneSession } from '../security/firebase-phone-session'
 import { readPortalEnvironment, resolvePortalDeployment } from '../config/portal-config'
-
-type Profile = Readonly<{
-  ownerId: string
-  profileId: string
-  walletKeyDerivationId: string
-  actorDid: string
-  providerDid: string
-  clientId: string
-  tenantIssuer: string
-  routeContext: { tenantId: string; jurisdiction: string; sector: string }
-  publicJwks: readonly Readonly<Record<string, unknown>>[]
-  sealedWalletSeed: string
-}>
+import { readRegisteredCatalogueProfile, type RegisteredCatalogueProfile } from './registered-catalogue-profile'
 
 export function cataloguePhoneConfig(hostname: string) {
   const projectId = process.env.CONTROLLER_CATALOGUE_FIREBASE_PROJECT_ID
@@ -58,9 +47,9 @@ export async function handleRegisteredCatalogue(request: Request) {
       token => getAuth(app).verifyIdToken(token, !config.loopbackTest))
     if (!session) return responseError(401, 'Sign in with your registered phone number.')
 
-    const profile = (config.loopbackTest
-      ? JSON.parse(process.env.CONTROLLER_CATALOGUE_LOCAL_PROFILE || 'null')
-      : (await getFirestore(app).collection('registeredControllerCatalogueProfiles').doc(session.uid).get()).data()) as Profile | null
+    const profile = config.loopbackTest
+      ? JSON.parse(process.env.CONTROLLER_CATALOGUE_LOCAL_PROFILE || 'null') as RegisteredCatalogueProfile | null
+      : await readRegisteredCatalogueProfile(new TransactionalFirestoreVaultRepository(getFirestore(app)), session.uid)
     if (profile?.ownerId !== session.uid || !profile.profileId || !profile.walletKeyDerivationId || !profile.clientId || !profile.tenantIssuer) {
       return responseError(403, 'No catalogue profile is registered for this account.')
     }
