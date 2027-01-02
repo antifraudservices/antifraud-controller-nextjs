@@ -43,6 +43,26 @@ and client ID as additional authenticated data. The portal never takes the
 tenant route or signing material from a browser request. Use Firestore rules
 that deny direct client access to this collection.
 
+## Host publication policy storage
+
+When `PONTUS_X_PUBLICATION_ENABLED=true`, configure the server-only
+`CONTROLLER_CATALOGUE_POLICY_KMS_KEY` in the policy editor deployment. Use a
+dedicated symmetric key and grant its encrypt and decrypt permissions to the
+Controller workload identity. The editor requires the existing assigned host
+controller session. The shared transactional Firestore Vault commits the
+encrypted policy and its encrypted audit event together. Both envelopes are
+bound to the existing host, network and sector address. An audit envelope is
+also bound to its revision.
+
+The first authorized update of a historical policy replaces the current
+document at the same address and keeps the previous audit documents. Existing
+policies remain readable before their first update. Historical audits retain
+their original layout. Verify key and datastore access before enabling the
+feature and keep the same key available to subsequent revisions of the
+deployment. A binary from before the cutover cannot read policies written in
+the new format. Keep the previous writer out of service after enabling the
+encrypted writer.
+
 ## Run the browser journey
 
 Against a provisioned test portal and gateway, run
